@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our 2026 recap</title>
   <meta name="claude:search"
-    content="An interactive year-in-review love letter for a partner, opened like a gift. It starts with a spinning vinyl record, then lets the viewer open surprises: draggable polaroids, a cassette player with a music-box tune, a wax-sealed letter, a retro digital camera roll and a pixel heart that reveals wishes for the new year. Deep wine red with cream paper, serif italics and handwriting, like a romantic scrapbook or a Spotify Wrapped for couples.">
+    content="An interactive year-in-review love letter for a partner, opened like a gift. It starts with a spinning vinyl record, then lets the viewer open surprises: a scrolling timeline of polaroids, a cassette player with a music-box tune, a wax-sealed letter, a retro digital camera roll and a pixel heart that reveals wishes for the new year. Deep wine red with cream paper, serif italics and handwriting, like a romantic scrapbook or a Spotify Wrapped for couples.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -402,47 +402,202 @@
       font-variant-numeric: tabular-nums
     }
 
-    .board {
+    .journey {
       position: relative;
       width: 100%;
-      max-width: 480px;
-      aspect-ratio: 1/1.16
+      max-width: 520px;
+      padding: 8px 0 4px;
+      --line: 50%
+    }
+
+    .journey::before,
+    .journey .fill {
+      content: "";
+      position: absolute;
+      left: var(--line);
+      top: 26px;
+      width: 3px;
+      margin-left: -1.5px;
+      border-radius: 3px
+    }
+
+    .journey::before {
+      bottom: 40px;
+      background: repeating-linear-gradient(to bottom, rgba(236, 201, 148, .45) 0 8px, transparent 8px 16px)
+    }
+
+    .journey .fill {
+      height: 0;
+      max-height: calc(100% - 66px);
+      background: linear-gradient(var(--gold), var(--rose));
+      box-shadow: 0 0 12px rgba(255, 111, 125, .55);
+      transition: height .25s linear
+    }
+
+    .start,
+    .end {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 99px;
+      background: var(--deep);
+      border: 1px solid rgba(236, 201, 148, .4);
+      font: italic 15px 'Playfair Display', Georgia, serif;
+      color: var(--gold)
+    }
+
+    .gap .end {
+      margin-top: 8px;
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+      font: 700 22px 'Caveat', cursive;
+      padding: 6px 20px
+    }
+
+    .stop {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 52px;
+      margin: 26px 0
+    }
+
+    .stop .dot {
+      position: absolute;
+      left: var(--line);
+      top: 50%;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--deep);
+      border: 2px solid var(--gold);
+      font: 700 15px 'DM Sans', sans-serif;
+      color: var(--gold);
+      transform: scale(0);
+      transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), background .4s, color .4s
+    }
+
+    .stop.seen .dot {
+      transform: none;
+      background: var(--gold);
+      color: var(--wine)
     }
 
     .pol {
-      position: absolute;
-      width: min(46%, 215px);
-      touch-action: none;
-      cursor: grab;
+      cursor: zoom-in;
       user-select: none;
-      -webkit-user-select: none
+      -webkit-user-select: none;
+      opacity: 0;
+      transform: translateX(var(--from)) rotate(calc(var(--r) * 3));
+      transition: opacity .7s var(--ease), transform .8s var(--ease)
     }
 
-    .pol.drag {
-      cursor: grabbing
+    .stop.l .pol {
+      --from: -40px;
+      grid-column: 1
+    }
+
+    .stop.r .pol {
+      --from: 40px;
+      grid-column: 2
+    }
+
+    .stop.seen .pol {
+      opacity: 1;
+      transform: rotate(var(--r))
     }
 
     .pol .in {
       background: var(--paper);
       padding: 8px 8px 6px;
       box-shadow: 0 16px 32px rgba(0, 0, 0, .38);
-      transform: rotate(var(--r));
-      transition: box-shadow .2s
+      transition: transform .3s var(--ease), box-shadow .3s
     }
 
-    .pol.drag .in {
-      box-shadow: 0 26px 44px rgba(0, 0, 0, .5)
+    .pol:hover .in {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 24px 40px rgba(0, 0, 0, .5)
     }
 
-    .on .pol .in {
-      animation: drop .8s var(--d) both cubic-bezier(.2, .9, .3, 1.15)
+    .pol .in::before {
+      content: "";
+      display: block;
+      width: 46px;
+      height: 16px;
+      margin: -16px auto 4px;
+      background: rgba(236, 201, 148, .7);
+      transform: rotate(-3deg)
     }
 
-    @keyframes drop {
-      from {
-        opacity: 0;
-        transform: translateY(-70px) rotate(calc(var(--r) * -2.5)) scale(1.12)
-      }
+    .tale {
+      grid-row: 1;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .7s var(--ease) .2s, transform .7s var(--ease) .2s
+    }
+
+    .stop.l .tale {
+      grid-column: 2
+    }
+
+    .stop.r .tale {
+      grid-column: 1;
+      text-align: right
+    }
+
+    .stop.seen .tale {
+      opacity: 1;
+      transform: none
+    }
+
+    .tale .ch {
+      display: block;
+      font: 700 11px 'DM Sans', sans-serif;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--rose)
+    }
+
+    .tale b {
+      display: block;
+      margin: 4px 0 2px;
+      font: 500 clamp(19px, 4.6vw, 24px)/1.15 'Playfair Display', Georgia, serif;
+      color: var(--cream)
+    }
+
+    .tale .dt {
+      font: 700 20px 'Caveat', cursive;
+      color: var(--gold)
+    }
+
+    .tale .pl {
+      display: block;
+      font-size: 13px;
+      color: var(--soft)
+    }
+
+    .gap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center
+    }
+
+    .gap span {
+      padding: 3px 12px;
+      border-radius: 99px;
+      background: #3a0915;
+      border: 1px dashed rgba(236, 201, 148, .4);
+      font: 600 12px 'DM Sans', sans-serif;
+      color: var(--soft)
     }
 
     .ph {
@@ -462,14 +617,17 @@
 
     .pol p {
       margin: 6px 0 0;
-      font: 700 clamp(18px, 4.4vw, 23px)/1.1 'Caveat', cursive;
+      font: 700 clamp(16px, 4vw, 20px)/1.1 'Caveat', cursive;
       color: var(--ink)
     }
 
-    .pol small {
-      display: block;
-      font: 500 15px 'Caveat', cursive;
-      color: #8b6a5e
+    @media (prefers-reduced-motion: reduce) {
+
+      .pol,
+      .tale,
+      .stop .dot {
+        transition: none
+      }
     }
 
     #lb {
@@ -1291,8 +1449,8 @@
     <section class="scr" id="s-moments">
       <div class="wrap">
         <h2>From <em>then</em> to now</h2>
-        <p class="sub">Drag them around. Tap one to look closer.</p>
-        <div class="board" id="board"></div>
+        <p class="sub">Scroll down our little road. Tap a photo to look closer.</p>
+        <div class="journey" id="board"></div>
         <div class="foot"><button class="btn ghost" data-go="hub">Back to surprises</button></div>
       </div>
     </section>
@@ -1491,7 +1649,7 @@
         letter: `<svg viewBox="0 0 80 80"><rect x="10" y="22" width="60" height="40" rx="4" fill="#f1e3cc"/><path d="M10 26l30 20 30-20" fill="#dcc6a5"/><path d="M10 62l22-18M70 62L48 44" stroke="#d2b893" stroke-width="2"/><circle cx="40" cy="45" r="9" fill="#b8233a"/><path d="M40 50s-5-3-5-6a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 3-5 6-5 6z" fill="#f6d3d8"/></svg>`,
         camera: `<svg viewBox="0 0 80 80"><rect x="62" y="14" width="0" height="0"/><rect x="48" y="16" width="14" height="6" rx="2" fill="#cfc7c1"/><rect x="8" y="22" width="64" height="40" rx="10" fill="#c43a4f"/><rect x="14" y="28" width="34" height="27" rx="3" fill="#1d1416"/><rect x="17" y="31" width="28" height="21" rx="1" fill="#e5646e"/><circle cx="25" cy="38" r="3" fill="#ffe3a6"/><path d="M17 52l9-9 7 6 5-4 7 7z" fill="#5a2a5c"/><circle cx="60" cy="34" r="5" fill="#ece6e1"/><circle cx="60" cy="50" r="6" fill="none" stroke="#fbe3e6" stroke-width="2"/></svg>`
       };
-      const LBL = { moments: ['The memories', 'polaroids'], song: ['Our song', 'side A'], letter: ['A letter', 'for you'], camera: ['Camera roll', 'six frames'] };
+      const LBL = { moments: ['The memories', 'our journey'], song: ['Our song', 'side A'], letter: ['A letter', 'for you'], camera: ['Camera roll', 'six frames'] };
       const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.7-9C.7 8.6 2.9 4.5 6.7 4.5c2.2 0 3.7 1.3 5.3 3.1 1.6-1.8 3.1-3.1 5.3-3.1 3.8 0 6 4.1 4.4 7.5-2.2 4.4-9.7 9-9.7 9z"/></svg>';
       const bear = (fur, k) => `<svg viewBox="0 0 120 112" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="${fur}"/><circle cx="92" cy="26" r="15" fill="${fur}"/><circle cx="28" cy="26" r="8" fill="#f3c4a4"/><circle cx="92" cy="26" r="8" fill="#f3c4a4"/><circle cx="60" cy="56" r="40" fill="${fur}"/><ellipse cx="60" cy="68" rx="17" ry="13" fill="#f6dcc0"/><circle cx="45" cy="52" r="${k === 1 ? 0 : 4}" fill="#2e1915"/><circle cx="75" cy="52" r="${k === 1 ? 0 : 4}" fill="#2e1915"/>${k === 1 ? '<path d="M40 53q5-5 10 0M70 53q5-5 10 0" stroke="#2e1915" stroke-width="3" fill="none" stroke-linecap="round"/>' : ''}<ellipse cx="60" cy="63" rx="6" ry="4.5" fill="#2e1915"/><path d="M54 72q6 5 12 0" stroke="#2e1915" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="68" rx="7" ry="4.5" fill="#ff8f9b" opacity=".7"/><ellipse cx="84" cy="68" rx="7" ry="4.5" fill="#ff8f9b" opacity=".7"/><ellipse cx="34" cy="102" rx="14" ry="10" fill="${fur}"/><ellipse cx="86" cy="102" rx="14" ry="10" fill="${fur}"/></svg>`;
 
@@ -1597,6 +1755,10 @@
           $('#count').innerHTML = k < GIFTS.length ? `<b>${k}</b> of ${GIFTS.length} opened` : 'All opened. There is one more.';
           $('#last').hidden = k < GIFTS.length;
         },
+        moments: () => {
+          $('#board').querySelectorAll('.stop').forEach(st => st.classList.toggle('seen', RM));
+          setTimeout(journey, RM ? 0 : 500);
+        },
         song: () => { ppIcon(); tick(); },
         letter: () => {
           if (S.read) { $('#env').classList.add('open', 'gone'); $('#env').style.display = 'none'; $('#letter').classList.add('on'); $('#lt').textContent = C.letter; $('#lsub').textContent = 'Read it as many times as you like'; }
@@ -1615,8 +1777,14 @@
         $('#ttl').textContent = `our ${C.year} recap`;
         $('#stats').innerHTML = C.numbers.map(s => `<div class="stat"><b data-n="${+s.n || 0}">0</b><span>${esc(s.l)}</span></div>`).join('');
         $('#gifts').innerHTML = GIFTS.map(g => `<button class="gift" data-go="${g}">${ICON[g]}<b>${LBL[g][0]}</b><small>${LBL[g][1]}</small></button>`).join('');
-        const pos = [[4, 1, -6], [49, 5, 5], [8, 43, 4], [47, 47, -4], [27, 24, -2], [28, 36, 3]];
-        $('#board').innerHTML = C.moments.map((m, i) => { const [l, t, r] = pos[i % pos.length]; return `<div class="pol" data-i="${i}" style="left:${l}%;top:${t}%;z-index:${i + 1}"><div class="in" style="--r:${r}deg;--d:${.15 + i * .28}s"><div class="ph">${photo(m)}</div><p>${esc(m.cap)}</p><small>${esc(m.date)}${m.place ? ` · 📍 ${esc(m.place)}` : ''}</small></div></div>`; }).join('');
+        const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        const day = d => { const [n, m] = String(d || '').trim().split(/\s+/); const k = MON.indexOf((m || '').slice(0, 3).toLowerCase()); return k < 0 ? null : new Date(C.year, k, +n); };
+        const tilt = [-4, 3, -2, 4, -3, 2];
+        $('#board').innerHTML = '<div class="fill"></div><span class="start">Where it began</span>' + C.moments.map((m, i) => {
+          let gap = '';
+          if (i) { const a = day(C.moments[i - 1].date), b = day(m.date); if (a && b) { const n = Math.round((b - a) / 864e5); gap = `<div class="gap"><span>${n} day${n === 1 ? '' : 's'} later</span></div>`; } }
+          return `${gap}<div class="stop ${i % 2 ? 'r' : 'l'}"><i class="dot">${i + 1}</i><div class="pol" data-i="${i}" role="button" tabindex="0" aria-label="Look closer: ${esc(m.cap)}" style="--r:${tilt[i % tilt.length]}deg"><div class="in"><div class="ph">${photo(m)}</div><p>${esc(m.date)}</p></div></div><div class="tale"><span class="ch">Chapter ${i + 1}</span><b>${esc(m.cap)}</b><span class="dt">${esc(m.date)}</span>${m.place ? `<span class="pl">📍 ${esc(m.place)}</span>` : ''}</div></div>`;
+        }).join('') + '<div class="gap" style="margin-top:26px"><span class="end">and the road goes on… ♥</span></div>';
         $('#songsub').textContent = C.song.line;
         $('#songt').textContent = C.song.title; $('#songa').textContent = C.song.artist; $('#tapet').textContent = C.song.title;
         $('#ldate').textContent = `December ${C.year}`;
@@ -1660,36 +1828,22 @@
         }
       };
 
-      let drag = null;
-      $('#board').addEventListener('pointerdown', e => {
-        const el = e.target.closest('.pol'); if (!el) return;
-        el.setPointerCapture(e.pointerId);
-        const [x, y] = (el.dataset.xy || '0,0').split(',').map(Number);
-        drag = { el, sx: e.clientX, sy: e.clientY, x, y, moved: false };
-        el.style.zIndex = 50 + (++gid);
-      });
-      $('#board').addEventListener('pointermove', e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-        drag.moved = true; drag.el.classList.add('drag');
-        drag.el.style.transform = `translate(${drag.x + dx}px,${drag.y + dy}px)`;
-        drag.nx = drag.x + dx; drag.ny = drag.y + dy;
-      });
-      const endDrag = () => {
-        if (!drag) return;
-        const { el, moved } = drag;
-        el.classList.remove('drag');
-        if (moved) el.dataset.xy = `${drag.nx},${drag.ny}`;
-        else {
-          const m = C.moments[+el.dataset.i];
-          $('#lbp').innerHTML = photo(m); $('#lbc').textContent = m.cap; $('#lbd').textContent = m.place ? `${m.date} · ${m.place}` : m.date;
-          $('#lb').classList.add('on'); $('#lbx').focus();
-        }
-        drag = null;
+      const openLb = el => {
+        const m = C.moments[+el.dataset.i];
+        $('#lbp').innerHTML = photo(m); $('#lbc').textContent = m.cap; $('#lbd').textContent = m.place ? `${m.date} · ${m.place}` : m.date;
+        $('#lb').classList.add('on'); $('#lbx').focus();
       };
-      $('#board').addEventListener('pointerup', endDrag);
-      $('#board').addEventListener('pointercancel', () => { if (drag) drag.el.classList.remove('drag'); drag = null; });
+      $('#board').addEventListener('click', e => { const el = e.target.closest('.pol'); if (el) openLb(el); });
+      $('#board').addEventListener('keydown', e => { const el = e.target.closest('.pol'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(el); } });
+      const msc = $('#s-moments');
+      const journey = () => {
+        if (S.scr !== 'moments') return;
+        const b = $('#board'), vh = msc.clientHeight, top = b.getBoundingClientRect().top - msc.getBoundingClientRect().top;
+        b.querySelectorAll('.stop').forEach(st => { const y = st.getBoundingClientRect().top - msc.getBoundingClientRect().top; if (y < vh * .78) st.classList.add('seen'); });
+        b.querySelector('.fill').style.height = `${Math.max(0, vh * .7 - top)}px`;
+      };
+      msc.addEventListener('scroll', () => requestAnimationFrame(journey), { passive: true });
+      addEventListener('resize', journey);
       const closeLb = () => $('#lb').classList.remove('on');
       $('#lb').addEventListener('click', closeLb);
       addEventListener('keydown', e => {
