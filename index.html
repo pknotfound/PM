@@ -1610,7 +1610,7 @@
         <button class="pheart" id="pheart" aria-label="Tap the heart to reveal a wish"></button>
         <p class="hint" id="hint"></p>
         <ol class="wl" id="wl"></ol>
-        <button class="btn glow" id="tofin" data-go="finale" hidden>Here's to 2027</button>
+        <button class="btn glow" id="tofin" data-go="finale" hidden>Here's to forever</button>
       </div>
     </section>
 
@@ -1789,7 +1789,7 @@
         if (S.scr !== 'song') fadeIn(bgEl, .35);
         sndIcon();
       };
-      const setMuted = m => { mute(m); [audioEl, bgEl].forEach(e => { if (e) e.muted = m; }); };
+      const setMuted = m => { mute(m);[audioEl, bgEl].forEach(e => { if (e) e.muted = m; }); };
       const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
       const songOn = () => audioEl ? !audioEl.paused : A.on && A.vol > .5;
       const ppIcon = () => {
@@ -1992,7 +1992,7 @@
       $('#next').addEventListener('click', () => cam(ci + 1, false));
       $('#prev').addEventListener('click', () => cam(ci - 1, false));
       $('#pheart').addEventListener('click', wishTap);
-      $('#again').addEventListener('click', () => { S.opened = []; S.read = false; $('#env').classList.remove('open', 'gone'); $('#env').style.display = ''; $('#letter').classList.remove('on'); $('#lt').textContent = ''; $('#lsub').textContent = 'Break the seal'; stop(); bgWanted = false; [audioEl, bgEl].forEach(e => { if (e) { e.pause(); e.currentTime = 0; } }); show('intro'); });
+      $('#again').addEventListener('click', () => { S.opened = []; S.read = false; $('#env').classList.remove('open', 'gone'); $('#env').style.display = ''; $('#letter').classList.remove('on'); $('#lt').textContent = ''; $('#lsub').textContent = 'Break the seal'; stop(); bgWanted = false;[audioEl, bgEl].forEach(e => { if (e) { e.pause(); e.currentTime = 0; } }); show('intro'); });
 
       const start = d => {
         if (d && typeof d.scr === 'string') S = { scr: d.scr, opened: Array.isArray(d.opened) ? d.opened : [], liked: !!d.liked, read: !!d.read };
