@@ -1730,8 +1730,7 @@
         A.on = true;
         A.bus = A.ac.createGain(); A.bus.gain.value = A.vol; A.bus.connect(A.master);
         A.t0 = A.ac.currentTime + .2;
-        let next = A.t0; loopAt(next); next += LOOP;
-        A.timer = setInterval(() => { if (next - A.ac.currentTime < 2) { loopAt(next); next += LOOP; } }, 500);
+        /* the built-in synth tune is disabled: only the real songs in C.bg and C.song play */
         sndIcon();
       };
       const stop = () => {
