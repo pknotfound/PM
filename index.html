@@ -1882,15 +1882,6 @@
         setTimeout(ppIcon, 30); cancelAnimationFrame(raf); tick();
       });
       if (audioEl) ['play', 'pause'].forEach(ev => audioEl.addEventListener(ev, () => { ppIcon(); sndIcon(); }));
-      if (audioEl) {
-        let userPaused = false;
-        audioEl.addEventListener('pause', () => { userPaused = true; });
-        const kick = () => { if (!userPaused && audioEl.paused) bgOn(S.scr === 'song' ? 1 : .35); };
-        audioEl.volume = .35;
-        audioEl.play().then(() => sndIcon()).catch(() => { });
-        const first = e => { if (!e.target.closest?.('#snd, #pp')) kick(); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, first, true)); };
-        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, first, true));
-      }
       $('#like').addEventListener('click', () => { S.liked = !S.liked; $('#like').setAttribute('aria-pressed', S.liked); snap(); });
 
       let tt = 0;
