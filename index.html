@@ -310,31 +310,76 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      width: 100%
+      width: 100%;
+      max-width: 520px
     }
 
-    .stat {
-      padding: 20px 14px;
-      border-radius: 16px;
+    .clk {
+      position: relative;
+      padding: 18px 14px 16px;
+      border-radius: 18px;
       background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(255, 255, 255, .12)
+      border: 1px solid rgba(255, 255, 255, .12);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .6s var(--ease) var(--d), transform .6s var(--ease) var(--d)
     }
 
-    .stat b {
+    .on .clk {
+      opacity: 1;
+      transform: none
+    }
+
+    .clk.hero {
+      background: linear-gradient(160deg, rgba(255, 111, 125, .22), rgba(255, 255, 255, .05));
+      border-color: rgba(255, 111, 125, .55);
+      box-shadow: 0 0 0 5px rgba(255, 111, 125, .08), 0 18px 40px rgba(0, 0, 0, .3)
+    }
+
+    .clk.wait .seg b {
+      opacity: .35
+    }
+
+    .clk h3 {
+      margin: 0;
+      font: 700 11px 'DM Sans', sans-serif;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--rose)
+    }
+
+    .clk .segs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 8px
+    }
+
+    .seg b {
       display: block;
-      font: 500 clamp(40px, 10vw, 56px)/1 'Playfair Display', serif;
+      font: 500 clamp(30px, 8.5vw, 46px)/1 'Playfair Display', serif;
       color: var(--gold);
       font-variant-numeric: tabular-nums
     }
 
-    .stat span {
+    .clk.hero .seg b {
+      color: #fff
+    }
+
+    .seg small {
       display: block;
-      margin-top: 8px;
-      color: var(--soft);
-      font-size: 15px;
-      line-height: 1.35
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--soft)
+    }
+
+    .clk p {
+      margin: 0;
+      font: italic 15px/1.35 'Playfair Display', Georgia, serif;
+      color: var(--soft)
     }
 
     .gifts {
@@ -1377,10 +1422,6 @@
     }
 
     @media (min-width:700px) {
-      .stats {
-        grid-template-columns: repeat(4, minmax(0, 1fr))
-      }
-
       .gifts {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         max-width: 620px
@@ -1431,8 +1472,8 @@
 
     <section class="scr" id="s-numbers">
       <div class="wrap">
-        <h2>Our year, <em>in numbers</em></h2>
-        <p class="sub">Somebody had to keep count</p>
+        <h2>Our time, <em>so far</em></h2>
+        <p class="sub">Every second since “Hello”, and every one still to come</p>
         <div class="stats" id="stats"></div>
         <button class="btn" data-go="hub">Open your surprises</button>
       </div>
@@ -1586,12 +1627,9 @@
         from: 'Madhhur',
         to: 'Praggya',
         year: 2026,
-        numbers: [
-          { n: 365, l: 'days of us' },
-          { n: 128, l: 'cups of chai, split two ways' },
-          { n: 41, l: 'calls that ran past 2 a.m.' },
-          { n: 1, l: 'song we never skipped' }
-        ],
+        /* Times are India time (+05:30). Change the wedding time if you know the muhurat. */
+        hello: '2026-08-27T22:38:00+05:30',
+        wedding: '2027-02-25T00:00:00+05:30',
         moments: [
           { cap: 'Our first conversation', date: '27 Aug', scene: 'city', src: 'photos/first-conversation.jpeg', pos: 'top' },
           { cap: 'Our first meeting', date: '12 Sept', scene: 'lights', src: 'photos/first-meeting.png', place: 'Skyza Rooftop, Jaipur' },
@@ -1738,6 +1776,18 @@
         if (S.scr === 'song') raf = requestAnimationFrame(tick);
       };
 
+      const parts = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60]; };
+      const setClk = (id, ms) => { const v = parts(ms); document.querySelectorAll(`#${id} .seg b`).forEach((b, k) => { b.textContent = k ? String(v[k]).padStart(2, '0') : v[k].toLocaleString(); }); };
+      const clocks = () => {
+        const now = Date.now(), h = Date.parse(C.hello), w = Date.parse(C.wedding), wed = now >= w;
+        setClk('ck1', now - h);
+        setClk('ck2', w - now);
+        setClk('ck3', wed ? now - w : 0);
+        $('#ck2').classList.toggle('wait', wed); $('#ck3').classList.toggle('wait', !wed);
+        $('#ck2p').textContent = wed ? 'We said yes 💍' : '25 Feb 2027 💍';
+        $('#ck3p').textContent = wed ? 'Since 25 Feb 2027, and forever' : 'Starts the moment we say yes';
+      };
+      setInterval(() => { if (S.scr === 'numbers') clocks(); }, 1000);
       const snap = () => window.claude?.hot?.snapshot?.(() => S);
       const T = {};
       const show = id => {
@@ -1753,13 +1803,7 @@
         snap();
       };
       const enter = {
-        numbers: () => {
-          document.querySelectorAll('.stat b').forEach((el, k) => {
-            const n = +el.dataset.n, t0 = performance.now() + k * 180, d = RM ? 1 : 1400;
-            const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / d)); el.textContent = Math.round(n * (1 - (1 - p) ** 3)).toLocaleString(); if (p < 1 && S.scr === 'numbers') requestAnimationFrame(step); else el.textContent = n.toLocaleString(); };
-            requestAnimationFrame(step);
-          });
-        },
+        numbers: () => { clocks(); },
         hub: () => {
           $('#gifts').querySelectorAll('.gift').forEach(g => g.classList.toggle('done', S.opened.includes(g.dataset.go)));
           const k = S.opened.filter(x => GIFTS.includes(x)).length;
@@ -1786,7 +1830,10 @@
       const render = () => {
         $('#names').innerHTML = `<span>${esc(C.from)} <i>&amp;</i></span><span>${esc(C.to)}</span>`;
         $('#ttl').textContent = `how far we've come`;
-        $('#stats').innerHTML = C.numbers.map(s => `<div class="stat"><b data-n="${+s.n || 0}">0</b><span>${esc(s.l)}</span></div>`).join('');
+        const segs = id => `<div class="segs">${['Days', 'Hours', 'Mins', 'Secs'].map(u => `<div class="seg"><b data-u="${u}">0</b><small>${u}</small></div>`).join('')}</div>`;
+        $('#stats').innerHTML = `<div class="clk" id="ck1" style="--d:.1s"><h3>Since our first “Hello”</h3>${segs()}<p>27 Aug 2026, 22:38, and counting</p></div>`
+          + `<div class="clk hero" id="ck2" style="--d:.35s"><h3>Until we say “I do”</h3>${segs()}<p id="ck2p">25 Feb 2027 💍</p></div>`
+          + `<div class="clk" id="ck3" style="--d:.6s"><h3>Married for</h3>${segs()}<p id="ck3p">Starts the moment we say yes</p></div>`;
         $('#gifts').innerHTML = GIFTS.map(g => `<button class="gift" data-go="${g}">${ICON[g]}<b>${LBL[g][0]}</b><small>${LBL[g][1]}</small></button>`).join('');
         const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
         const day = d => { const [n, m] = String(d || '').trim().split(/\s+/); const k = MON.indexOf((m || '').slice(0, 3).toLowerCase()); return k < 0 ? null : new Date(C.year, k, +n); };
