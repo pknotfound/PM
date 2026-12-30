@@ -1705,12 +1705,21 @@
       const crackle = v => { if (A.crk) A.crk.gain.setTargetAtTime(v, A.ac.currentTime, .3); };
       const mute = m => { A.muted = m; if (A.master) A.master.gain.setTargetAtTime(m ? 0 : 1, A.ac.currentTime, .1); sndIcon(); };
       const sndIcon = () => {
-        const on = A.on && !A.muted;
+        const on = (audioEl ? !audioEl.paused : A.on) && !A.muted;
         $('#snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
         $('#snd').setAttribute('aria-label', on ? 'Mute sound' : 'Play sound');
       };
 
       const audioEl = C.song.src ? new Audio(C.song.src) : null;
+      if (audioEl) { audioEl.loop = true; audioEl.preload = 'auto'; }
+      let fadeT = 0;
+      const songVol = v => {
+        if (!audioEl) return setVol(v);
+        clearInterval(fadeT);
+        fadeT = setInterval(() => { const d = v - audioEl.volume; if (Math.abs(d) < .03) { audioEl.volume = v; clearInterval(fadeT); } else audioEl.volume += d * .2; }, 40);
+      };
+      const bgOn = v => { if (!audioEl) { play(); setVol(v); return; } if (audioEl.paused) { audioEl.volume = 0; audioEl.play().catch(() => { }); } songVol(v); sndIcon(); };
+      const bgOff = () => { if (audioEl) { audioEl.pause(); sndIcon(); } else stop(); };
       const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
       const songOn = () => audioEl ? !audioEl.paused : A.on && A.vol > .5;
       const ppIcon = () => {
@@ -1738,7 +1747,7 @@
         document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === 's-' + id));
         $('#top').classList.toggle('on', id !== 'intro');
         if (GIFTS.includes(id) && !S.opened.includes(id)) S.opened.push(id);
-        if (prev === 'song' && id !== 'song') { if (audioEl && !audioEl.paused) { audioEl.pause(); } else if (A.on) setVol(.35); cancelAnimationFrame(raf); }
+        if (prev === 'song' && id !== 'song') { if (audioEl) songVol(.35); else if (A.on) setVol(.35); cancelAnimationFrame(raf); }
         (enter[id] || (() => { }))();
         const sc = document.getElementById('s-' + id); sc.scrollTop = 0;
         snap();
@@ -1761,7 +1770,7 @@
           $('#board').querySelectorAll('.stop').forEach(st => st.classList.toggle('seen', RM));
           setTimeout(journey, RM ? 0 : 500);
         },
-        song: () => { ppIcon(); tick(); },
+        song: () => { if (audioEl && !audioEl.paused) songVol(1); ppIcon(); tick(); },
         letter: () => {
           if (S.read) { $('#env').classList.add('open', 'gone'); $('#env').style.display = 'none'; $('#letter').classList.add('on'); $('#lt').textContent = C.letter; $('#lsub').textContent = 'Read it as many times as you like'; }
         },
@@ -1855,21 +1864,33 @@
 
       document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) show(g.dataset.go); });
       $('#home').addEventListener('click', () => show('hub'));
-      $('#snd').addEventListener('click', () => { if (!A.on) { play(); crackle(.2); mute(false); } else mute(!A.muted); });
+      $('#snd').addEventListener('click', () => {
+        if (audioEl) { if (audioEl.paused) { mute(false); audioEl.muted = false; bgOn(S.scr === 'song' ? 1 : .35); } else { const m = !A.muted; mute(m); audioEl.muted = m; } return; }
+        if (!A.on) { play(); crackle(.2); mute(false); } else mute(!A.muted);
+      });
       $('#start').addEventListener('click', () => {
         $('#start').disabled = true;
-        play(); crackle(.55); setVol(.35);
+        init(); crackle(.55); bgOn(.35);
         $('#vinyl').classList.add('playing');
         setTimeout(() => crackle(.18), 3500);
         setTimeout(() => { if (S.scr === 'intro') show('numbers'); }, RM ? 300 : 2200);
       });
       $('#pp').addEventListener('click', () => {
-        if (audioEl) { if (audioEl.paused) { stop(); audioEl.play().catch(() => { }); } else audioEl.pause(); }
+        if (audioEl) { if (audioEl.paused) { mute(false); audioEl.muted = false; bgOn(1); } else bgOff(); }
         else if (songOn()) stop();
         else { play(); setVol(.9); }
         setTimeout(ppIcon, 30); cancelAnimationFrame(raf); tick();
       });
-      if (audioEl) { audioEl.addEventListener('play', ppIcon); audioEl.addEventListener('pause', ppIcon); }
+      if (audioEl) ['play', 'pause'].forEach(ev => audioEl.addEventListener(ev, () => { ppIcon(); sndIcon(); }));
+      if (audioEl) {
+        let userPaused = false;
+        audioEl.addEventListener('pause', () => { userPaused = true; });
+        const kick = () => { if (!userPaused && audioEl.paused) bgOn(S.scr === 'song' ? 1 : .35); };
+        audioEl.volume = .35;
+        audioEl.play().then(() => sndIcon()).catch(() => { });
+        const first = e => { if (!e.target.closest?.('#snd, #pp')) kick(); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, first, true)); };
+        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, first, true));
+      }
       $('#like').addEventListener('click', () => { S.liked = !S.liked; $('#like').setAttribute('aria-pressed', S.liked); snap(); });
 
       let tt = 0;
@@ -1896,7 +1917,7 @@
       $('#next').addEventListener('click', () => cam(ci + 1, false));
       $('#prev').addEventListener('click', () => cam(ci - 1, false));
       $('#pheart').addEventListener('click', wishTap);
-      $('#again').addEventListener('click', () => { S.opened = []; S.read = false; $('#env').classList.remove('open', 'gone'); $('#env').style.display = ''; $('#letter').classList.remove('on'); $('#lt').textContent = ''; $('#lsub').textContent = 'Break the seal'; stop(); show('intro'); });
+      $('#again').addEventListener('click', () => { S.opened = []; S.read = false; $('#env').classList.remove('open', 'gone'); $('#env').style.display = ''; $('#letter').classList.remove('on'); $('#lt').textContent = ''; $('#lsub').textContent = 'Break the seal'; stop(); if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; } show('intro'); });
 
       const start = d => {
         if (d && typeof d.scr === 'string') S = { scr: d.scr, opened: Array.isArray(d.opened) ? d.opened : [], liked: !!d.liked, read: !!d.read };
