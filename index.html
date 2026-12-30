@@ -219,6 +219,7 @@
     }
 
     .vinyl {
+      cursor: pointer;
       position: relative;
       width: min(86vw, 58vh, 420px);
       aspect-ratio: 1
@@ -339,6 +340,21 @@
 
     .clk.wait .seg b {
       opacity: .35
+    }
+
+    .clk .inf {
+      margin: 2px 0 4px;
+      font: 400 clamp(64px, 18vw, 88px)/1 'Playfair Display', serif;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(236, 201, 148, .45);
+      animation: inf 3.2s ease-in-out infinite
+    }
+
+    @keyframes inf {
+      50% {
+        transform: scale(1.06);
+        text-shadow: 0 0 28px rgba(255, 111, 125, .6)
+      }
     }
 
     .clk h3 {
@@ -889,8 +905,9 @@
       position: relative;
       width: min(80vw, 340px);
       aspect-ratio: 1.45;
-      margin-top: 70px;
+      margin-top: 120px;
       perspective: 900px;
+      cursor: pointer;
       transition: opacity .5s, transform .5s
     }
 
@@ -909,7 +926,8 @@
     }
 
     .env .bk {
-      background: #dcc6a5
+      background: #dcc6a5;
+      z-index: 0
     }
 
     .env .pp2 {
@@ -922,6 +940,7 @@
       border-radius: 3px;
       padding: 10px 12px;
       text-align: left;
+      z-index: 2;
       transition: transform 1s var(--ease) .45s
     }
 
@@ -940,7 +959,8 @@
     .env .fr {
       background: linear-gradient(170deg, #f3e6d1, #e6d3b5);
       clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, .4)
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .4);
+      z-index: 3
     }
 
     .env .fl {
@@ -950,12 +970,12 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top;
       transition: transform .7s var(--ease), z-index 0s .35s;
-      z-index: 3
+      z-index: 4
     }
 
     .env.open .fl {
       transform: rotateX(180deg);
-      z-index: 0
+      z-index: 1
     }
 
     .env.open .pp2 {
@@ -971,7 +991,7 @@
       margin: -32px 0 0 -32px;
       border-radius: 50%;
       border: 0;
-      z-index: 4;
+      z-index: 5;
       background: radial-gradient(circle at 34% 30%, #e0546a, #8e1a2c 70%);
       box-shadow: 0 0 0 5px rgba(142, 26, 44, .35), 0 8px 16px rgba(0, 0, 0, .35);
       display: grid;
@@ -1690,7 +1710,7 @@
         letter: `<svg viewBox="0 0 80 80"><rect x="10" y="22" width="60" height="40" rx="4" fill="#f1e3cc"/><path d="M10 26l30 20 30-20" fill="#dcc6a5"/><path d="M10 62l22-18M70 62L48 44" stroke="#d2b893" stroke-width="2"/><circle cx="40" cy="45" r="9" fill="#b8233a"/><path d="M40 50s-5-3-5-6a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 3-5 6-5 6z" fill="#f6d3d8"/></svg>`,
         camera: `<svg viewBox="0 0 80 80"><rect x="62" y="14" width="0" height="0"/><rect x="48" y="16" width="14" height="6" rx="2" fill="#cfc7c1"/><rect x="8" y="22" width="64" height="40" rx="10" fill="#c43a4f"/><rect x="14" y="28" width="34" height="27" rx="3" fill="#1d1416"/><rect x="17" y="31" width="28" height="21" rx="1" fill="#e5646e"/><circle cx="25" cy="38" r="3" fill="#ffe3a6"/><path d="M17 52l9-9 7 6 5-4 7 7z" fill="#5a2a5c"/><circle cx="60" cy="34" r="5" fill="#ece6e1"/><circle cx="60" cy="50" r="6" fill="none" stroke="#fbe3e6" stroke-width="2"/></svg>`
       };
-      const LBL = { moments: ['The memories', 'our journey'], song: ['Our song', 'side A'], letter: ['A letter', 'for you'], camera: ['Camera roll', 'six frames'] };
+      const LBL = { moments: ['The memories', 'our journey'], song: ['Our song', 'press play'], letter: ['A letter', 'for you'], camera: ['Camera roll', 'six frames'] };
       const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.7-9C.7 8.6 2.9 4.5 6.7 4.5c2.2 0 3.7 1.3 5.3 3.1 1.6-1.8 3.1-3.1 5.3-3.1 3.8 0 6 4.1 4.4 7.5-2.2 4.4-9.7 9-9.7 9z"/></svg>';
       const bear = (fur, k) => `<svg viewBox="0 0 120 112" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="${fur}"/><circle cx="92" cy="26" r="15" fill="${fur}"/><circle cx="28" cy="26" r="8" fill="#f3c4a4"/><circle cx="92" cy="26" r="8" fill="#f3c4a4"/><circle cx="60" cy="56" r="40" fill="${fur}"/><ellipse cx="60" cy="68" rx="17" ry="13" fill="#f6dcc0"/><circle cx="45" cy="52" r="${k === 1 ? 0 : 4}" fill="#2e1915"/><circle cx="75" cy="52" r="${k === 1 ? 0 : 4}" fill="#2e1915"/>${k === 1 ? '<path d="M40 53q5-5 10 0M70 53q5-5 10 0" stroke="#2e1915" stroke-width="3" fill="none" stroke-linecap="round"/>' : ''}<ellipse cx="60" cy="63" rx="6" ry="4.5" fill="#2e1915"/><path d="M54 72q6 5 12 0" stroke="#2e1915" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="68" rx="7" ry="4.5" fill="#ff8f9b" opacity=".7"/><ellipse cx="84" cy="68" rx="7" ry="4.5" fill="#ff8f9b" opacity=".7"/><ellipse cx="34" cy="102" rx="14" ry="10" fill="${fur}"/><ellipse cx="86" cy="102" rx="14" ry="10" fill="${fur}"/></svg>`;
 
@@ -1794,10 +1814,8 @@
         const now = Date.now(), h = Date.parse(C.hello), w = Date.parse(C.wedding), wed = now >= w;
         setClk('ck1', now - h);
         setClk('ck2', w - now);
-        setClk('ck3', wed ? now - w : 0);
-        $('#ck2').classList.toggle('wait', wed); $('#ck3').classList.toggle('wait', !wed);
+        $('#ck2').classList.toggle('wait', wed);
         $('#ck2p').textContent = wed ? 'We said yes 💍' : '25 Feb 2027 💍';
-        $('#ck3p').textContent = wed ? 'Since 25 Feb 2027, and forever' : 'Starts the moment we say yes';
       };
       setInterval(() => { if (S.scr === 'numbers') clocks(); }, 1000);
       const snap = () => window.claude?.hot?.snapshot?.(() => S);
@@ -1845,7 +1863,7 @@
         const segs = id => `<div class="segs">${['Days', 'Hours', 'Mins', 'Secs'].map(u => `<div class="seg"><b data-u="${u}">0</b><small>${u}</small></div>`).join('')}</div>`;
         $('#stats').innerHTML = `<div class="clk" id="ck1" style="--d:.1s"><h3>Since our first “Hello”</h3>${segs()}<p>27 Aug 2026, 22:38, and counting</p></div>`
           + `<div class="clk hero" id="ck2" style="--d:.35s"><h3>Until we say “I do”</h3>${segs()}<p id="ck2p">25 Feb 2027 💍</p></div>`
-          + `<div class="clk" id="ck3" style="--d:.6s"><h3>Married for</h3>${segs()}<p id="ck3p">Starts the moment we say yes</p></div>`;
+          + `<div class="clk" id="ck3" style="--d:.6s"><h3>Married for</h3><div class="inf" aria-label="forever">∞</div><p id="ck3p">Forever, starting 25 Feb 2027</p></div>`;
         $('#gifts').innerHTML = GIFTS.map(g => `<button class="gift" data-go="${g}">${ICON[g]}<b>${LBL[g][0]}</b><small>${LBL[g][1]}</small></button>`).join('');
         const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
         const day = d => { const [n, m] = String(d || '').trim().split(/\s+/); const k = MON.indexOf((m || '').slice(0, 3).toLowerCase()); return k < 0 ? null : new Date(C.year, k, +n); };
@@ -1932,6 +1950,7 @@
         }
         if (!A.on) { play(); crackle(.2); mute(false); } else mute(!A.muted);
       });
+      $('#vinyl').addEventListener('click', () => { if (!$('#start').disabled) $('#start').click(); });
       $('#start').addEventListener('click', () => {
         $('#start').disabled = true;
         init(); crackle(.55); bgOn();
@@ -1950,7 +1969,8 @@
 
       let tt = 0;
       const fullLetter = () => { clearInterval(tt); $('#lt').textContent = C.letter; $('#skip').hidden = true; $('#lsub').textContent = 'Read it as many times as you like'; };
-      $('#seal').addEventListener('click', () => {
+      $('#env').addEventListener('click', () => {
+        if ($('#env').classList.contains('open')) return;
         $('#env').classList.add('open'); click();
         S.read = true; snap();
         setTimeout(() => {
